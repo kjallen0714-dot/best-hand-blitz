@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Best hand blitz</title>
-<meta name="claude:search" content="A 15-second Texas Hold'em speed game. A five-card board and two two-card hands are dealt; tap the hand that wins, or split pot if they tie, and score as many correct picks as you can before the clock runs out. Each pick shows a short explanation of the winning hand, on a green felt poker table with hand-drawn cards and a stopwatch dial between the two hands. On phones it plays in landscape and asks you to rotate when held upright. Similar to a poker hand-reading trainer or flash-card drill.">
+<meta name="claude:search" content="A 15-second Texas Hold'em speed game. A five-card board and two two-card hands are dealt; tap the hand that wins, or split pot if they tie, and score as many correct picks as you can before the clock runs out. Each pick shows a short explanation of the winning hand, on a green felt poker table with hand-drawn cards and a stopwatch dial between the two hands. On phones it plays in landscape, scaled to fit the screen, and asks you to rotate when held upright. Similar to a poker hand-reading trainer or flash-card drill.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -76,16 +76,10 @@ ol li{margin-bottom:6px}
 @keyframes turn{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 }
 @media (orientation:landscape) and (max-height:520px){
-main{border-inline:0;padding:8px max(16px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:8px;display:grid;grid-template-columns:minmax(0,1fr) clamp(70px,24dvh,112px) minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:"hd hd hd hd" "h1 bd bd h2" "h1 ck sp h2" "say say say say";align-content:center;max-width:none}
-header{grid-area:hd}h1{font-size:22px}.stat{font-size:18px;padding:5px 12px;min-width:70px}.stat small{font-size:12px}
-#bdw{grid-area:bd}#bdw .lbl{display:none}
-.c{--w:clamp(40px,16dvh,84px)}
-.hands{display:contents}
-#h1{grid-area:h1;height:100%;justify-content:center}#h2{grid-area:h2;height:100%;justify-content:center}
-.hand .c{--w:clamp(42px,20dvh,92px)}
-#clock{grid-area:ck;align-self:center}
-.split{grid-area:sp;align-self:center}
-.say{grid-area:say;min-height:0;padding:7px 12px;font-size:15px}
+html,body{overflow:hidden}body{background:radial-gradient(ellipse at 50% 35%,var(--felt),var(--felt2) 75%)}
+main{background:none;width:600px;max-width:none;min-height:0;margin:0 auto;border-inline:0;padding:10px 16px;gap:10px;transform-origin:top center}
+.c{--w:80px}.hand .c{--w:76px}
+.hands{grid-template-columns:minmax(0,1fr) 120px minmax(0,1fr)}
 }
 @media(prefers-reduced-motion:reduce){#rot svg{animation:none;transform:rotate(-90deg)}}
 
@@ -276,7 +270,10 @@ addEventListener('keydown',e=>{
 const PORT=matchMedia('(orientation:portrait) and (max-width:540px) and (pointer:coarse)');
 const orient=()=>{const now=performance.now();if(PORT.matches){if(st.on&&!st.paused){st.paused=true;st.rem=st.end-now}}else if(st.paused){st.paused=false;st.end=now+st.rem}};
 PORT.addEventListener('change',orient);
-const boot=d=>{if(d&&d.best>best)best=d.best;deal();$('go1').focus()};
+const LAND=matchMedia('(orientation:landscape) and (max-height:520px)');
+const fit=()=>{const m=$('table');m.style.zoom='';if(!LAND.matches)return;m.style.zoom=Math.min(1,innerHeight/m.offsetHeight,innerWidth/m.offsetWidth)};
+LAND.addEventListener('change',fit);addEventListener('resize',fit);
+const boot=d=>{if(d&&d.best>best)best=d.best;deal();fit();$('go1').focus()};
 window.claude?.hot?.snapshot?.(()=>({best}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
