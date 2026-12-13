@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Best hand blitz</title>
-<meta name="claude:search" content="A 15-second Texas Hold'em speed game. A five-card board and two two-card hands are dealt; tap the hand that wins, or split pot if they tie, and score as many correct picks as you can before the clock runs out. Each pick shows a short explanation of the winning hand, on a green felt poker table with hand-drawn cards and a stopwatch dial between the two hands. Similar to a poker hand-reading trainer or flash-card drill.">
+<meta name="claude:search" content="A 15-second Texas Hold'em speed game. A five-card board and two two-card hands are dealt; tap the hand that wins, or split pot if they tie, and score as many correct picks as you can before the clock runs out. Each pick shows a short explanation of the winning hand, on a green felt poker table with hand-drawn cards and a stopwatch dial between the two hands. On phones it plays in landscape and asks you to rotate when held upright. Similar to a poker hand-reading trainer or flash-card drill.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -68,12 +68,33 @@ ol{text-align:left;padding-left:1.4em;margin:14px 0;font-size:15px}
 ol li{margin-bottom:6px}
 .keys{font-size:14px;opacity:.8}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#rot{display:none}
+@media (orientation:portrait) and (max-width:540px) and (pointer:coarse){
+#rot{display:flex;position:fixed;inset:0;z-index:20;background:var(--felt2);flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;font:700 26px/1.15 Oswald,sans-serif}
+#rot p{font:400 16px/1.5 Inter,sans-serif;margin:0;opacity:.85;max-width:300px}
+#rot svg{width:110px;animation:turn 1.8s ease-in-out infinite}
+@keyframes turn{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+}
+@media (orientation:landscape) and (max-height:520px){
+main{border-inline:0;padding:8px max(16px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:8px;display:grid;grid-template-columns:minmax(0,1fr) clamp(70px,24dvh,112px) minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:"hd hd hd hd" "h1 bd bd h2" "h1 ck sp h2" "say say say say";align-content:center;max-width:none}
+header{grid-area:hd}h1{font-size:22px}.stat{font-size:18px;padding:5px 12px;min-width:70px}.stat small{font-size:12px}
+#bdw{grid-area:bd}#bdw .lbl{display:none}
+.c{--w:clamp(40px,16dvh,84px)}
+.hands{display:contents}
+#h1{grid-area:h1;height:100%;justify-content:center}#h2{grid-area:h2;height:100%;justify-content:center}
+.hand .c{--w:clamp(42px,20dvh,92px)}
+#clock{grid-area:ck;align-self:center}
+.split{grid-area:sp;align-self:center}
+.say{grid-area:say;min-height:0;padding:7px 12px;font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){#rot svg{animation:none;transform:rotate(-90deg)}}
+
 </style></head><body>
 <main id="table">
 <header><h1>Best hand blitz</h1>
 <div class="stat"><span id="sc">0</span><small>correct</small></div>
 </header>
-<div><p class="lbl">Board</p><div class="board" id="board"></div></div>
+<div id="bdw"><p class="lbl">Board</p><div class="board" id="board"></div></div>
 <div class="hands" id="hands">
 <button class="hand" id="h1" data-p="1"><div class="pair"></div><span>Hand 1<kbd>1</kbd></span></button>
 <svg class="clock" id="clock" viewBox="0 -8 100 108" role="timer" aria-label="Seconds left"><rect class="crown" x="43" y="-6" width="14" height="9" rx="2"/><circle class="face" cx="50" cy="50" r="47"/><g id="ticks"></g><circle class="ring" id="ring" cx="50" cy="50" r="36" stroke-dasharray="226.19" stroke-dashoffset="0"/><line class="hd" id="hd" x1="50" y1="50" x2="50" y2="20"/><text id="tm" x="50" y="64">15</text><circle class="cap" cx="50" cy="50" r="3.5"/></svg>
@@ -82,6 +103,7 @@ ol li{margin-bottom:6px}
 </div>
 <div class="say" id="say">Pick the hand that wins. Each player uses their best five of seven cards.</div>
 </main>
+<div id="rot" role="alert"><svg viewBox="0 0 60 100" aria-hidden="true"><rect x="3" y="3" width="54" height="94" rx="10" fill="#fbfaf6"/><rect x="9" y="14" width="42" height="70" rx="3" fill="#0f6b45"/><rect x="22" y="7" width="16" height="3" rx="1.5" fill="#141414"/></svg>Turn your phone sideways<p>Best hand blitz plays in landscape. The clock is paused until you rotate. If nothing happens, turn off Portrait Orientation Lock in Control Center.</p></div>
 <div class="ov" id="start"><div class="box">
 <h2>Best hand blitz</h2>
 <p>You get 15 seconds. Each deal shows a Hold'em board and two hands. Tap the hand that wins, or split pot if they tie. Every correct pick scores a point.</p>
@@ -202,7 +224,7 @@ function mark(){
 }
 const LBL=['Split pot','Hand 1','Hand 2'];
 function pick(p){
-  if(!st.on||st.lock)return;
+  if(!st.on||st.lock||st.paused)return;
   st.lock=true;const {j}=st.deal,right=p===j.winner;
   if(right)st.score++;st.n++;
   $('sc').textContent=st.score;
@@ -218,6 +240,7 @@ function pick(p){
 }
 function tick(){
   if(!st.on)return;
+  if(st.paused){requestAnimationFrame(tick);return}
   const left=Math.max(0,st.end-performance.now());
   setClock(left);
   if(left<=0)return finish();
@@ -228,7 +251,7 @@ function begin(){
   st={on:true,end:performance.now()+LEN,score:0,n:0,lock:false,deal:null,log:[]};
   $('sc').textContent='0';setClock(LEN);
   $('say').textContent='Pick the hand that wins. Each player uses their best five of seven cards.';
-  deal();requestAnimationFrame(tick);
+  deal();orient();requestAnimationFrame(tick);
 }
 function finish(){
   st.on=false;
@@ -250,6 +273,9 @@ addEventListener('keydown',e=>{
   const m={'1':1,ArrowLeft:1,'2':2,ArrowRight:2,s:0,S:0,ArrowDown:0}[e.key];
   if(m!==undefined){e.preventDefault();pick(m)}
 });
+const PORT=matchMedia('(orientation:portrait) and (max-width:540px) and (pointer:coarse)');
+const orient=()=>{const now=performance.now();if(PORT.matches){if(st.on&&!st.paused){st.paused=true;st.rem=st.end-now}}else if(st.paused){st.paused=false;st.end=now+st.rem}};
+PORT.addEventListener('change',orient);
 const boot=d=>{if(d&&d.best>best)best=d.best;deal();$('go1').focus()};
 window.claude?.hot?.snapshot?.(()=>({best}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
