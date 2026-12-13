@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Best hand blitz</title>
+<meta name="claude:search" content="A 15-second Texas Hold'em speed game. A five-card board and two two-card hands are dealt; tap the hand that wins, or split pot if they tie, and score as many correct picks as you can before the clock runs out. Each pick shows a short explanation of the winning hand, on a green felt poker table with hand-drawn cards. Similar to a poker hand-reading trainer or flash-card drill.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--felt:light-dark(#0f6b45,#0a3d29);--felt2:light-dark(#0b5536,#072b1d);--rail:light-dark(#4a2716,#2a160c);--ink:#f4f1e8;--card:#fbfaf6;--red:#d9262b;--blk:#141414;--chip:#ffcf3a;--good:#5ff09a;--bad:#ff6b6b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--rail);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+main{min-height:100%;max-width:1000px;margin:0 auto;padding:14px max(16px,3vw) 24px;background:radial-gradient(ellipse at 50% 30%,var(--felt),var(--felt2) 80%);display:flex;flex-direction:column;gap:14px;border-inline:10px solid var(--rail)}
+@media(max-width:600px){main{border-inline:0}}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font:700 clamp(26px,5vw,40px)/1.05 Oswald,Impact,sans-serif;margin:0;flex:1 1 auto;letter-spacing:.01em}
+.stat{font:700 22px/1 Oswald,sans-serif;background:rgba(0,0,0,.25);padding:8px 14px;border-radius:10px;text-align:center;min-width:84px}
+.stat small{display:block;font:600 13px/1.2 Inter,sans-serif;opacity:.8}
+.bar{height:12px;background:rgba(0,0,0,.3);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--chip);border-radius:6px;transform-origin:left}
+.bar.low i{background:var(--bad)}
+.lbl{font:600 14px/1 Inter,sans-serif;opacity:.85;text-align:center;margin:0 0 6px}
+.board{display:flex;justify-content:center;gap:clamp(5px,1.5vw,12px)}
+.c{--w:clamp(52px,15vw,96px);width:var(--w);aspect-ratio:5/7;background:var(--card);border-radius:calc(var(--w)*.09);box-shadow:0 3px 0 rgba(0,0,0,.25),0 6px 14px rgba(0,0,0,.3);position:relative;color:var(--blk);flex:none;transition:transform .15s,opacity .15s,box-shadow .15s}
+.c.r{color:var(--red)}
+.c b{position:absolute;left:9%;top:3%;font:700 calc(var(--w)*.38)/1 Oswald,sans-serif;letter-spacing:-.04em}
+.c svg{position:absolute;fill:currentColor}
+.c .s1{left:9%;top:45%;width:24%}
+.c .s2{right:8%;bottom:7%;width:46%}
+.dim .c{opacity:.45}
+.dim .c.u{opacity:1;transform:translateY(-6px);box-shadow:0 0 0 3px var(--chip),0 8px 16px rgba(0,0,0,.35)}
+.hands{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:3px solid var(--chip);outline-offset:3px}
+.hand{background:rgba(0,0,0,.18);border:2px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:44px;transition:background .12s,border-color .12s}
+.hand:hover{background:rgba(0,0,0,.28);border-color:rgba(255,255,255,.4)}
+.hand .pair{display:flex;justify-content:center;padding:6px 0 2px}
+.hand .c{--w:clamp(58px,16vw,92px)}
+.hand .c:first-child{transform:rotate(-7deg) translateX(14%)}
+.hand .c:last-child{transform:rotate(6deg) translateX(-10%) translateY(4px)}
+.dim .hand .c.u:first-child{transform:rotate(-7deg) translateX(14%) translateY(-8px)}
+.dim .hand .c.u:last-child{transform:rotate(6deg) translateX(-10%) translateY(-4px)}
+.hand span{font:700 18px/1 Oswald,sans-serif}
+.hand kbd,.split kbd{font:600 13px/1 Inter,sans-serif;opacity:.7;margin-left:6px}
+.split{grid-column:1/-1;background:rgba(0,0,0,.18);border:2px solid rgba(255,255,255,.18);border-radius:999px;padding:12px;font:700 18px/1 Oswald,sans-serif;min-height:48px}
+.split:hover{background:rgba(0,0,0,.28)}
+.ok{border-color:var(--good)!important;background:rgba(95,240,154,.18)!important}
+.no{border-color:var(--bad)!important;background:rgba(255,107,107,.18)!important}
+.win{border-color:var(--chip)!important}
+.say{min-height:52px;background:rgba(0,0,0,.25);border-radius:12px;padding:12px 16px;font-size:16px;text-align:center}
+.say strong{color:var(--chip)}
+.say .g{color:var(--good)}.say .x{color:var(--bad)}
+.ov{position:fixed;inset:0;background:rgba(5,20,13,.82);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.ov[hidden]{display:none}
+.box{background:var(--felt2);border:3px solid var(--chip);border-radius:20px;padding:24px clamp(16px,4vw,32px);max-width:560px;width:100%;max-height:100%;overflow:auto;text-align:center}
+.box h2{font:700 clamp(30px,6vw,48px)/1.05 Oswald,sans-serif;margin:0 0 8px}
+.box p{margin:0 0 14px}
+.go{background:var(--chip);color:#1b1300;font:700 22px/1 Oswald,sans-serif;padding:14px 32px;border-radius:999px;min-height:52px;box-shadow:0 4px 0 #b88f10}
+.go:active{transform:translateY(2px);box-shadow:0 2px 0 #b88f10}
+.big{font:700 72px/1 Oswald,sans-serif;color:var(--chip)}
+ol{text-align:left;padding-left:1.4em;margin:14px 0;font-size:15px}
+ol li{margin-bottom:6px}
+.keys{font-size:14px;opacity:.8}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<main id="table">
+<header><h1>Best hand blitz</h1>
+<div class="stat"><span id="sc">0</span><small>correct</small></div>
+<div class="stat"><span id="tm">15.0</span><small>seconds</small></div></header>
+<div class="bar" id="bar"><i id="fill"></i></div>
+<div><p class="lbl">Board</p><div class="board" id="board"></div></div>
+<div class="hands" id="hands">
+<button class="hand" id="h1" data-p="1"><div class="pair"></div><span>Hand 1<kbd>1</kbd></span></button>
+<button class="hand" id="h2" data-p="2"><div class="pair"></div><span>Hand 2<kbd>2</kbd></span></button>
+<button class="split" id="h0" data-p="0">Split pot<kbd>S</kbd></button>
+</div>
+<div class="say" id="say">Pick the hand that wins. Each player uses their best five of seven cards.</div>
+</main>
+<div class="ov" id="start"><div class="box">
+<h2>Best hand blitz</h2>
+<p>You get 15 seconds. Each deal shows a Hold'em board and two hands. Tap the hand that wins, or split pot if they tie. Every correct pick scores a point.</p>
+<p class="keys">Keyboard: 1 or left arrow, 2 or right arrow, S or down arrow for a split.</p>
+<button class="go" id="go1">Deal me in</button>
+</div></div>
+<div class="ov" id="end" hidden><div class="box">
+<h2>Time</h2>
+<div class="big" id="fs">0</div>
+<p id="fsum"></p>
+<button class="go" id="go2">Play again</button>
+<ol id="rev"></ol>
+</div></div>
+<script>
+{
+// ---- evaluator (shared with page) ----
+const RN={2:'2',3:'3',4:'4',5:'5',6:'6',7:'7',8:'8',9:'9',10:'10',11:'J',12:'Q',13:'K',14:'A'};
+const ONE={2:'two',3:'three',4:'four',5:'five',6:'six',7:'seven',8:'eight',9:'nine',10:'ten',11:'jack',12:'queen',13:'king',14:'ace'};
+const MANY={2:'twos',3:'threes',4:'fours',5:'fives',6:'sixes',7:'sevens',8:'eights',9:'nines',10:'tens',11:'jacks',12:'queens',13:'kings',14:'aces'};
+function score5(cs){
+  const r=cs.map(c=>c.r).sort((a,b)=>b-a);
+  const fl=cs.every(c=>c.s===cs[0].s);
+  const cnt={};r.forEach(x=>cnt[x]=(cnt[x]||0)+1);
+  const g=Object.keys(cnt).map(Number).sort((a,b)=>cnt[b]-cnt[a]||b-a);
+  const sh=g.map(x=>cnt[x]).join('');
+  let st=0;
+  if(g.length===5){ if(r[0]-r[4]===4) st=r[0]; else if(r.join()==='14,5,4,3,2') st=5; }
+  if(st&&fl) return [8,st];
+  if(sh==='41') return [7,...g];
+  if(sh==='32') return [6,...g];
+  if(fl) return [5,...r];
+  if(st) return [4,st];
+  if(sh==='311') return [3,...g];
+  if(sh==='221') return [2,...g];
+  if(sh==='2111') return [1,...g];
+  return [0,...r];
+}
+function cmp(a,b){for(let i=0;i<Math.max(a.length,b.length);i++){const d=(a[i]||0)-(b[i]||0);if(d)return d>0?1:-1}return 0}
+function best7(cs){
+  let best=null,bc=null;
+  for(let a=0;a<7;a++)for(let b=a+1;b<7;b++){
+    const five=cs.filter((_,i)=>i!==a&&i!==b);const s=score5(five);
+    if(!best||cmp(s,best)>0){best=s;bc=five}
+  }
+  return {s:best,cards:bc};
+}
+function cap(t){return t[0].toUpperCase()+t.slice(1)}
+function nameOf(s){
+  const [c,a,b]=s;
+  switch(c){
+    case 8:return a===14?'a royal flush':`a straight flush, ${ONE[a]} high`;
+    case 7:return `four ${MANY[a]}`;
+    case 6:return `a full house, ${MANY[a]} full of ${MANY[b]}`;
+    case 5:return `a flush, ${ONE[a]} high`;
+    case 4:return `a straight, ${ONE[a]} high`;
+    case 3:return `three ${MANY[a]}`;
+    case 2:return `two pair, ${MANY[a]} and ${MANY[b]}`;
+    case 1:return `a pair of ${MANY[a]}`;
+    default:return `${ONE[a]} high`;
+  }
+}
+const KSTART={7:2,3:2,2:3,1:2}; // index where kickers begin
+function explain(s1,s2){
+  const n1=nameOf(s1),n2=nameOf(s2),c=cmp(s1,s2);
+  if(c===0){
+    let k='';
+    if(s1[0]===5||s1[0]===0) k=` (${s1.slice(1).map(x=>RN[x]).join('-')})`;
+    else if(KSTART[s1[0]]) k=` with ${s1.slice(KSTART[s1[0]]).map(x=>RN[x]).join('-')} kicker${s1.length-KSTART[s1[0]]>1?'s':''}`;
+    return `Split pot: both play ${n1}${k}.`;
+  }
+  const [w,l,wn,ln]=c>0?[s1,s2,n1,n2]:[s2,s1,n2,n1];
+  if(wn!==ln) return `${cap(wn)} beats ${ln}.`;
+  if(w[0]===5||w[0]===0) return `Both have ${wn}, but ${w.slice(1).map(x=>RN[x]).join('-')} beats ${l.slice(1).map(x=>RN[x]).join('-')}.`;
+  let i=1;while(w[i]===l[i])i++;
+  return `Both have ${wn}; the ${ONE[w[i]]} kicker beats the ${ONE[l[i]]}.`;
+}
+function judge(board,h1,h2){
+  const a=best7([...board,...h1]),b=best7([...board,...h2]);
+  const c=cmp(a.s,b.s);
+  return {winner:c>0?1:c<0?2:0,a,b,text:explain(a.s,b.s)};
+}
+
+const SUIT={
+h:'<path d="M50 92C20 66 4 49 4 31 4 15 16 5 29 5c10 0 17 6 21 14C54 11 61 5 71 5c13 0 25 10 25 26 0 18-16 35-46 61z"/>',
+d:'<path d="M50 3 88 50 50 97 12 50z"/>',
+s:'<path d="M50 3C30 28 6 42 6 62c0 14 11 22 23 22 9 0 15-4 18-10-1 10-5 16-13 22h32c-8-6-12-12-13-22 3 6 9 10 18 10 12 0 23-8 23-22C94 42 70 28 50 3z"/>',
+c:'<circle cx="50" cy="27" r="21"/><circle cx="27" cy="60" r="21"/><circle cx="73" cy="60" r="21"/><circle cx="50" cy="55" r="12"/><path d="M45 58c0 20-5 30-13 38h36c-8-8-13-18-13-38z"/>'};
+const svg=(s,k)=>`<svg class="${k}" viewBox="0 0 100 100" aria-hidden="true">${SUIT[s]}</svg>`;
+const SN={h:'hearts',d:'diamonds',s:'spades',c:'clubs'};
+const cardH=c=>`<div class="c${'hd'.includes(c.s)?' r':''}" role="img" aria-label="${ONE[c.r]} of ${SN[c.s]}"><b>${RN[c.r]}</b>${svg(c.s,'s1')}${svg(c.s,'s2')}</div>`;
+const SYM={h:'♥',d:'♦',s:'♠',c:'♣'};
+const txt=cs=>cs.map(c=>RN[c.r]+SYM[c.s]).join(' ');
+const $=id=>document.getElementById(id);
+const DECK=[];for(const s of 'shdc')for(let r=2;r<=14;r++)DECK.push({r,s});
+const LEN=15000;
+let st={on:false,end:0,score:0,n:0,lock:false,deal:null,log:[]},best=0;
+try{best=+localStorage.getItem('bhb-best')||0}catch(e){}
+function deal(){
+  const d=DECK.slice();for(let i=0;i<9;i++){const j=i+Math.floor(Math.random()*(52-i));[d[i],d[j]]=[d[j],d[i]]}
+  const b=d.slice(0,5),h1=d.slice(5,7),h2=d.slice(7,9);
+  st.deal={b,h1,h2,j:judge(b,h1,h2)};
+  $('board').innerHTML=b.map(cardH).join('');
+  $('h1').querySelector('.pair').innerHTML=h1.map(cardH).join('');
+  $('h2').querySelector('.pair').innerHTML=h2.map(cardH).join('');
+  $('table').classList.remove('dim');
+  for(const k of ['h0','h1','h2'])$(k).classList.remove('ok','no','win');
+  st.lock=false;
+}
+function mark(){
+  const {b,h1,h2,j}=st.deal,used=new Set();
+  if(j.winner!==2)j.a.cards.forEach(c=>used.add(c));
+  if(j.winner!==1)j.b.cards.forEach(c=>used.add(c));
+  const els=[...$('board').children,...$('h1').querySelectorAll('.c'),...$('h2').querySelectorAll('.c')];
+  [...b,...h1,...h2].forEach((c,i)=>els[i].classList.toggle('u',used.has(c)));
+  $('table').classList.add('dim');
+}
+const LBL=['Split pot','Hand 1','Hand 2'];
+function pick(p){
+  if(!st.on||st.lock)return;
+  st.lock=true;const {j}=st.deal,right=p===j.winner;
+  if(right)st.score++;st.n++;
+  $('sc').textContent=st.score;
+  $('h'+p).classList.add(right?'ok':'no');
+  if(!right)$('h'+j.winner).classList.add('win');
+  mark();
+  const say=$('say');say.innerHTML='';
+  const tag=document.createElement('strong');tag.className=right?'g':'x';
+  tag.textContent=right?'Right. ':`No, ${LBL[j.winner]} ${j.winner?'wins':'it is'}. `;
+  say.append(tag,j.text);
+  st.log.push({right,p,w:j.winner,text:j.text,b:txt(st.deal.b),h1:txt(st.deal.h1),h2:txt(st.deal.h2)});
+  setTimeout(()=>{if(st.on)deal()},right?550:1100);
+}
+function tick(){
+  if(!st.on)return;
+  const left=Math.max(0,st.end-performance.now());
+  $('tm').textContent=(left/1000).toFixed(1);
+  $('fill').style.transform=`scaleX(${left/LEN})`;
+  $('bar').classList.toggle('low',left<4000);
+  if(left<=0)return finish();
+  requestAnimationFrame(tick);
+}
+function begin(){
+  $('start').hidden=true;$('end').hidden=true;
+  st={on:true,end:performance.now()+LEN,score:0,n:0,lock:false,deal:null,log:[]};
+  $('sc').textContent='0';
+  $('say').textContent='Pick the hand that wins. Each player uses their best five of seven cards.';
+  deal();requestAnimationFrame(tick);
+}
+function finish(){
+  st.on=false;
+  if(st.score>best){best=st.score;try{localStorage.setItem('bhb-best',best)}catch(e){}}
+  $('fs').textContent=st.score;
+  $('fsum').textContent=`${st.score} right out of ${st.n} picked. Best: ${best}.`;
+  $('rev').innerHTML='';
+  for(const l of st.log){
+    const li=document.createElement('li');
+    li.textContent=`${l.right?'Right':'Wrong'}: board ${l.b}, Hand 1 ${l.h1}, Hand 2 ${l.h2}. ${LBL[l.w]}${l.w?' wins':''}. ${l.text}`;
+    $('rev').append(li);
+  }
+  $('end').hidden=false;$('go2').focus();
+}
+for(const k of ['h0','h1','h2'])$(k).addEventListener('click',()=>pick(+$(k).dataset.p));
+$('go1').addEventListener('click',begin);$('go2').addEventListener('click',begin);
+addEventListener('keydown',e=>{
+  if(!st.on){if((e.key==='Enter'||e.key===' ')&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();begin()}return}
+  const m={'1':1,ArrowLeft:1,'2':2,ArrowRight:2,s:0,S:0,ArrowDown:0}[e.key];
+  if(m!==undefined){e.preventDefault();pick(m)}
+});
+const boot=d=>{if(d&&d.best>best)best=d.best;deal();$('go1').focus()};
+window.claude?.hot?.snapshot?.(()=>({best}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body></html>
