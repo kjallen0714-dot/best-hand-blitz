@@ -31,7 +31,7 @@ h1{font:700 clamp(26px,5vw,40px)/1.05 Oswald,Impact,sans-serif;margin:0;flex:1 1
 .dim .c{opacity:.45}
 .dim .c.u{opacity:1;transform:translateY(-6px);box-shadow:0 0 0 3px var(--chip),0 8px 16px rgba(0,0,0,.35)}
 .hands{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-button{font:inherit;color:inherit;cursor:pointer;border:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 button:focus-visible{outline:3px solid var(--chip);outline-offset:3px}
 .hand{background:rgba(0,0,0,.18);border:2px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:44px;transition:background .12s,border-color .12s}
 .hand:hover{background:rgba(0,0,0,.28);border-color:rgba(255,255,255,.4)}
