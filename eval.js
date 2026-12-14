@@ -64,5 +64,14 @@ function judge(board,h1,h2){
   const c=cmp(a.s,b.s);
   return {winner:c>0?1:c<0?2:0,a,b,text:explain(a.s,b.s)};
 }
+// true when the winner is clear without kickers: no split pot, different hand names,
+// and never flush vs flush or high card vs high card (those are decided card by card)
+function clean(j){
+  const A=j.a.s,B=j.b.s;
+  if(j.winner===0)return false;
+  if(nameOf(A)===nameOf(B))return false;
+  if(A[0]===B[0]&&(A[0]===5||A[0]===0))return false;
+  return true;
+}
 // ---- end evaluator ----
-if(typeof module!=='undefined')module.exports={score5,best7,cmp,nameOf,explain,judge};
+if(typeof module!=='undefined')module.exports={score5,best7,cmp,nameOf,explain,judge,clean};

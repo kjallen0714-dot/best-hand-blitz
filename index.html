@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Best hand blitz</title>
-<meta name="claude:search" content="A Texas Hold'em hand-reading challenge styled like a TV game show studio. A five-card board and two two-card hands are dealt; pick the hand that wins, or split pot on a tie. Get 11 right in a row to win, against a 15, 30 or 60 second clock or with no timer; one miss sends you back to the start. A segmented progress bar in a blue banner tracks the streak.">
+<meta name="claude:search" content="A Texas Hold'em hand-reading challenge styled like a TV game show studio. A five-card board and two two-card hands are dealt; pick the hand that wins; no ties or kicker decisions are dealt. Get 11 right in a row to win, against a 15, 30 or 60 second clock or with no timer; one miss sends you back to the start. A segmented progress bar in a blue banner tracks the streak.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -56,10 +56,7 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:4px}
 .ok{background:rgba(77,255,154,.18);box-shadow:0 0 0 3px var(--good)}
 .no{background:rgba(255,74,90,.18);box-shadow:0 0 0 3px var(--bad)}
 .win{box-shadow:0 0 0 3px var(--cy)}
-#pick{position:absolute;left:50%;top:268px;width:260px;margin-left:-130px;text-align:center;font:700 36px/1.02 Oswald,sans-serif;text-transform:uppercase;color:#bff6ff;text-shadow:0 0 10px var(--cy),0 0 24px rgba(31,109,255,.9)}
-#h0{position:absolute;left:50%;top:345px;width:150px;margin-left:-75px;height:40px;border-radius:999px;border:2px solid var(--cy);background:rgba(10,30,100,.75);font:700 18px/1 Oswald,sans-serif;text-transform:uppercase;box-shadow:0 0 12px rgba(95,227,255,.5)}
-#h0:hover{background:rgba(31,109,255,.6)}
-#h0 kbd{font:600 12px Inter,sans-serif;opacity:.6;margin-left:6px}
+#pick{position:absolute;left:50%;top:292px;width:260px;margin-left:-130px;text-align:center;font:700 36px/1.02 Oswald,sans-serif;text-transform:uppercase;color:#bff6ff;text-shadow:0 0 10px var(--cy),0 0 24px rgba(31,109,255,.9)}
 /* base + clock */
 #base{position:absolute;left:150px;right:150px;bottom:0;height:52px;clip-path:polygon(0 60%,6% 20%,40% 20%,44% 0,56% 0,60% 20%,94% 20%,100% 60%,96% 100%,4% 100%);background:linear-gradient(#5fe3ff,#1f6dff 25%,#0b3fb8 70%,#06205e)}
 #clock{position:absolute;left:50%;bottom:4px;width:100px;margin-left:-50px;filter:drop-shadow(0 0 10px rgba(95,227,255,.8))}
@@ -100,7 +97,6 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:4px}
 <div id="board"></div>
 <button class="hand" id="h1" data-p="1" aria-label="Hand 1"><span class="pair"></span><kbd>1</kbd></button>
 <div id="pick">Pick the<br>best hand</div>
-<button id="h0" data-p="0">Split pot<kbd>S</kbd></button>
 <button class="hand" id="h2" data-p="2" aria-label="Hand 2"><span class="pair"></span><kbd>2</kbd></button>
 <div id="base"></div>
 <svg id="clock" viewBox="0 0 100 100" role="timer" aria-label="Seconds left"><defs><radialGradient id="cg" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#2a7bff"/><stop offset="1" stop-color="#0a2a8a"/></radialGradient></defs><circle class="face" cx="50" cy="50" r="46"/><g id="ticks"></g><circle class="ring" id="ring" cx="50" cy="50" r="38" stroke-dasharray="238.76" stroke-dashoffset="0"/><text id="tm" x="49" y="52">15</text></svg>
@@ -108,8 +104,8 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:4px}
 <div id="rot" role="alert"><svg viewBox="0 0 60 100" aria-hidden="true"><rect x="3" y="3" width="54" height="94" rx="10" fill="#f4f2ee"/><rect x="9" y="14" width="42" height="70" rx="3" fill="#1f6dff"/><rect x="22" y="7" width="16" height="3" rx="1.5" fill="#121212"/></svg>Turn your phone sideways<p>Best hand blitz plays in landscape. The clock is paused until you rotate. If nothing happens, turn off Portrait Orientation Lock in Control Center.</p></div>
 <div class="ov" id="start"><div class="box">
 <h2>Best hand blitz</h2>
-<p>Get <strong>11 right in a row</strong> to win. Pick the hand that wins, or split pot if they tie. One clock covers the whole run, and it stops only while a correct pick flashes. One miss or running out of time and you start over.</p>
-<p class="keys">Keyboard: 1 or left arrow, 2 or right arrow, S or down arrow for a split.</p>
+<p>Get <strong>11 right in a row</strong> to win. Pick the hand that wins. No ties or kicker battles are dealt. One clock covers the whole run, and it stops only while a correct pick flashes. One miss or running out of time and you start over.</p>
+<p class="keys">Keyboard: 1 or left arrow, 2 or right arrow.</p>
 <div class="tset" role="radiogroup" aria-label="Timer"><span>Timer</span><button role="radio" data-t="15000">15 sec</button><button role="radio" data-t="30000">30 sec</button><button role="radio" data-t="60000">60 sec</button><button role="radio" data-t="0">No timer</button></div>
 <button class="go" id="go1">Deal me in</button>
 </div></div>
@@ -188,7 +184,15 @@ function judge(board,h1,h2){
   const c=cmp(a.s,b.s);
   return {winner:c>0?1:c<0?2:0,a,b,text:explain(a.s,b.s)};
 }
-
+// true when the winner is clear without kickers: no split pot, different hand names,
+// and never flush vs flush or high card vs high card (those are decided card by card)
+function clean(j){
+  const A=j.a.s,B=j.b.s;
+  if(j.winner===0)return false;
+  if(nameOf(A)===nameOf(B))return false;
+  if(A[0]===B[0]&&(A[0]===5||A[0]===0))return false;
+  return true;
+}
 const SUIT={
 h:'<path d="M50 92C20 66 4 49 4 31 4 15 16 5 29 5c10 0 17 6 21 14C54 11 61 5 71 5c13 0 25 10 25 26 0 18-16 35-46 61z"/>',
 d:'<path d="M50 3 88 50 50 97 12 50z"/>',
@@ -213,12 +217,13 @@ function setProg(){[...$('prog').children].forEach((x,i)=>x.classList.toggle('on
 function deal(){
   const d=DECK.slice();for(let i=0;i<9;i++){const j=i+Math.floor(Math.random()*(52-i));[d[i],d[j]]=[d[j],d[i]]}
   const b=d.slice(0,5),h1=d.slice(5,7),h2=d.slice(7,9);
-  st.deal={b,h1,h2,j:judge(b,h1,h2)};
+  const j=judge(b,h1,h2);if(!clean(j))return deal();
+  st.deal={b,h1,h2,j};
   $('board').innerHTML=b.map(cardH).join('');
   $('h1').querySelector('.pair').innerHTML=h1.map(cardH).join('');
   $('h2').querySelector('.pair').innerHTML=h2.map(cardH).join('');
   $('stage').classList.remove('dim');
-  for(const k of ['h0','h1','h2'])$(k).classList.remove('ok','no','win');
+  for(const k of ['h1','h2'])$(k).classList.remove('ok','no','win');
   st.end=performance.now()+st.rem;st.lock=false;setClock(st.rem);
 }
 function mark(){
@@ -271,11 +276,11 @@ function begin(){
   $('msg').textContent='Good luck!';setProg();
   deal();orient();requestAnimationFrame(tick);
 }
-for(const k of ['h0','h1','h2'])$(k).addEventListener('click',()=>pick(+$(k).dataset.p));
+for(const k of ['h1','h2'])$(k).addEventListener('click',()=>pick(+$(k).dataset.p));
 $('go1').addEventListener('click',begin);$('go2').addEventListener('click',begin);
 addEventListener('keydown',e=>{
   if(!st.on)return;
-  const m={'1':1,ArrowLeft:1,'2':2,ArrowRight:2,s:0,S:0,ArrowDown:0}[e.key];
+  const m={'1':1,ArrowLeft:1,'2':2,ArrowRight:2}[e.key];
   if(m!==undefined){e.preventDefault();pick(m)}
 });
 const PORT=matchMedia('(orientation:portrait) and (max-width:540px) and (pointer:coarse)');
