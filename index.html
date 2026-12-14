@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Best hand blitz</title>
-<meta name="claude:search" content="A Texas Hold'em hand-reading challenge styled like a TV game show studio. A five-card board and two two-card hands are dealt; pick the hand that wins, or split pot on a tie. Get 11 right in a row within 15 seconds to win; one miss sends you back to the start. A segmented progress bar in a blue banner tracks the streak.">
+<meta name="claude:search" content="A Texas Hold'em hand-reading challenge styled like a TV game show studio. A five-card board and two two-card hands are dealt; pick the hand that wins, or split pot on a tie. Get 11 right in a row to win, against a 15, 30 or 60 second clock or with no timer; one miss sends you back to the start. A segmented progress bar in a blue banner tracks the streak.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -80,6 +80,11 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:4px}
 .go{background:linear-gradient(#ffd36b,#ff9a1f);color:#2a1300;font:700 22px/1 Oswald,sans-serif;text-transform:uppercase;padding:14px 32px;border-radius:999px;min-height:52px;box-shadow:0 4px 0 #b35a00,0 0 18px rgba(255,138,31,.6)}
 .go:active{transform:translateY(2px);box-shadow:0 2px 0 #b35a00}
 .keys{font-size:14px;opacity:.75}
+.tset{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:0 0 16px}
+.tset span{font:600 14px Inter,sans-serif;opacity:.8;margin-right:4px}
+.tset button{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid rgba(95,227,255,.5);background:rgba(0,10,40,.5);font:700 16px/1 Oswald,sans-serif;text-transform:uppercase}
+.tset button[aria-checked=true]{background:var(--cy);color:#04205e;border-color:#fff;box-shadow:0 0 10px var(--cy)}
+@media(max-height:440px){.box{padding:12px 20px}.box h2{font-size:30px;margin-bottom:6px}.box p{margin-bottom:8px;font-size:15px}.box .keys{display:none}.tset{margin-bottom:10px}}
 #rot{display:none}
 @media (orientation:portrait) and (max-width:540px) and (pointer:coarse){
 #rot{display:flex;position:fixed;inset:0;z-index:20;background:#0a0c2a;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;font:700 26px/1.15 Oswald,sans-serif}
@@ -103,14 +108,16 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:4px}
 <div id="rot" role="alert"><svg viewBox="0 0 60 100" aria-hidden="true"><rect x="3" y="3" width="54" height="94" rx="10" fill="#f4f2ee"/><rect x="9" y="14" width="42" height="70" rx="3" fill="#1f6dff"/><rect x="22" y="7" width="16" height="3" rx="1.5" fill="#121212"/></svg>Turn your phone sideways<p>Best hand blitz plays in landscape. The clock is paused until you rotate. If nothing happens, turn off Portrait Orientation Lock in Control Center.</p></div>
 <div class="ov" id="start"><div class="box">
 <h2>Best hand blitz</h2>
-<p>Get <strong>11 right in a row</strong> to win. Pick the hand that wins, or split pot if they tie. You have 15 seconds for the whole run. The clock stops only while a correct pick flashes. One miss or running out of time and you start over.</p>
+<p>Get <strong>11 right in a row</strong> to win. Pick the hand that wins, or split pot if they tie. One clock covers the whole run, and it stops only while a correct pick flashes. One miss or running out of time and you start over.</p>
 <p class="keys">Keyboard: 1 or left arrow, 2 or right arrow, S or down arrow for a split.</p>
+<div class="tset" role="radiogroup" aria-label="Timer"><span>Timer</span><button role="radio" data-t="15000">15 sec</button><button role="radio" data-t="30000">30 sec</button><button role="radio" data-t="60000">60 sec</button><button role="radio" data-t="0">No timer</button></div>
 <button class="go" id="go1">Deal me in</button>
 </div></div>
 <div class="ov" id="end" hidden><div class="box">
 <h2 id="et">Start over</h2>
 <p id="es"></p>
 <p class="why" id="why"></p>
+<div class="tset" role="radiogroup" aria-label="Timer"><span>Timer</span><button role="radio" data-t="15000">15 sec</button><button role="radio" data-t="30000">30 sec</button><button role="radio" data-t="60000">60 sec</button><button role="radio" data-t="0">No timer</button></div>
 <button class="go" id="go2">Try again</button>
 </div></div>
 <script>
@@ -192,13 +199,16 @@ const SN={h:'hearts',d:'diamonds',s:'spades',c:'clubs'};
 const cardH=c=>`<div class="c${'hd'.includes(c.s)?' r':''}" role="img" aria-label="${ONE[c.r]} of ${SN[c.s]}"><b>${RN[c.r]}</b>${svg(c.s,'s1')}${svg(c.s,'s2')}</div>`;
 const $=id=>document.getElementById(id);
 const DECK=[];for(const s of 'shdc')for(let r=2;r<=14;r++)DECK.push({r,s});
-const GOAL=11,LEN=15000;
+const GOAL=11;let LEN=15000;
+try{const t=localStorage.getItem('bhb-timer');if(t!==null&&[0,15000,30000,60000].includes(+t))LEN=+t}catch(e){}
+const setT=()=>document.querySelectorAll('.tset button').forEach(b=>b.setAttribute('aria-checked',+b.dataset.t===LEN));
+document.querySelectorAll('.tset button').forEach(b=>b.addEventListener('click',()=>{LEN=+b.dataset.t;try{localStorage.setItem('bhb-timer',LEN)}catch(e){}setT();setClock(LEN)}));
 const PRAISE=['Nice!','Sharp!','Good read!','On fire!','Keep going!'];
 let st={on:false,streak:0,lock:false,deal:null,end:0,paused:false,rem:LEN},best=0;
 try{best=+localStorage.getItem('bhb-streak')||0}catch(e){}
 $('prog').innerHTML='<i></i>'.repeat(GOAL);
 $('ticks').innerHTML=Array.from({length:15},(_,i)=>{const a=i/15*2*Math.PI,s=Math.sin(a),c=Math.cos(a);return `<line class="tk" x1="${50+44*s}" y1="${50-44*c}" x2="${50+40*s}" y2="${50-40*c}"/>`}).join('');
-function setClock(left){const f=left/LEN;$('ring').style.strokeDashoffset=238.76*(1-f);$('tm').textContent=Math.ceil(left/1000);$('clock').classList.toggle('low',left<4000)}
+function setClock(left){if(!LEN){$('ring').style.strokeDashoffset=0;$('tm').textContent='\u221e';$('clock').classList.remove('low');$('clock').setAttribute('aria-label','No timer');return}$('clock').setAttribute('aria-label','Seconds left');const f=left/LEN;$('ring').style.strokeDashoffset=238.76*(1-f);$('tm').textContent=Math.ceil(left/1000);$('clock').classList.toggle('low',left<4000)}
 function setProg(){[...$('prog').children].forEach((x,i)=>x.classList.toggle('on',i<st.streak));$('bs').textContent=best}
 function deal(){
   const d=DECK.slice();for(let i=0;i<9;i++){const j=i+Math.floor(Math.random()*(52-i));[d[i],d[j]]=[d[j],d[i]]}
@@ -250,8 +260,8 @@ function pick(p){
 function tick(){
   if(!st.on)return;
   if(!st.paused&&!st.lock){
-    const left=Math.max(0,st.end-performance.now());setClock(left);
-    if(left<=0){st.lock=true;return lose(null)}
+    const left=LEN?Math.max(0,st.end-performance.now()):0;if(LEN)setClock(left);
+    if(LEN&&left<=0){st.lock=true;return lose(null)}
   }
   requestAnimationFrame(tick);
 }
@@ -273,6 +283,7 @@ const orient=()=>{const now=performance.now();if(PORT.matches){if(st.on&&!st.pau
 PORT.addEventListener('change',orient);
 const fit=()=>{const s=$('stage');s.style.zoom=Math.min(innerWidth/900,innerHeight/500)};
 addEventListener('resize',fit);
+setT();
 const boot=d=>{if(d&&d.best>best)best=d.best;fit();setProg();deal();$('go1').focus()};
 window.claude?.hot?.snapshot?.(()=>({best}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});

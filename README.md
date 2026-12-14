@@ -1,6 +1,6 @@
 # Best hand blitz
 
-A Texas Hold'em hand-reading challenge in a TV game show style. Each deal shows a five-card board and two two-card hands. Pick the winner, or "Split pot" on a tie. Get 11 right in a row within one 15-second clock to win. One miss or running out of time starts you over. The explanation for a miss shows on the game-over screen.
+A Texas Hold'em hand-reading challenge in a TV game show style. Each deal shows a five-card board and two two-card hands. Pick the winner, or "Split pot" on a tie. Get 11 right in a row to win. Before you play, pick a 15, 30 or 60 second clock for the whole run, or no timer. One miss or running out of time starts you over. The explanation for a miss shows on the game-over screen.
 
 Open `index.html` in a browser to play. Keys: `1`/left arrow, `2`/right arrow, `S`/down arrow for split.
 
